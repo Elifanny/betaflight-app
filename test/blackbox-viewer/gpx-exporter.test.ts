@@ -74,14 +74,15 @@ describe("GpxExporter", () => {
         expect(FakeWorker.instances[0].posted[0]).toMatchObject({ startTime: 250_000_000 });
     });
 
-    // The parser stores NaN for a header it cannot read
-    it("sends the time of the first frame when the loop time is unreadable", () => {
+    it.each([Number.NaN, Infinity])("sends the time of the first frame when the loop time is %s", (looptime) => {
         GpxExporter({
             ...flightLog,
-            getSysConfig: () => ({ looptime: Number.NaN, pid_process_denom: Number.NaN }) as SysConfig,
+            getChunksInTimeRange: () => chunksOf([[240_000, 370_000_000]]),
+            getMinTime: () => 370_000_000,
+            getSysConfig: () => ({ looptime, pid_process_denom: 4 }) as SysConfig,
         }).dump(() => {});
 
-        expect(FakeWorker.instances[0].posted[0]).toMatchObject({ startTime: 0 });
+        expect(FakeWorker.instances[0].posted[0]).toMatchObject({ startTime: 370_000_000 });
     });
 
     it("hands the track to the callback and stops the worker", () => {

@@ -29,7 +29,9 @@ import type { LogFrame } from "./flightlog";
 function logStartTime(flightLog: ExportableFlightLog, frames: LogFrame[][]): number {
     const { looptime, pid_process_denom } = flightLog.getSysConfig();
     const [loopIteration] = frames[0][0];
-    return flightLog.getMinTime() - loopIteration * (looptime || 0) * (pid_process_denom || 1);
+    const sinceHeader = loopIteration * (looptime ?? 0) * (pid_process_denom ?? 1);
+    // The parser stores NaN or Infinity for a header it cannot read
+    return flightLog.getMinTime() - (Number.isFinite(sinceHeader) ? sinceHeader : 0);
 }
 
 /**
