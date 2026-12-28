@@ -29,7 +29,7 @@ import type { LogFrame } from "./flightlog";
 function logStartTime(flightLog: ExportableFlightLog, frames: LogFrame[][]): number {
     const { looptime, pid_process_denom } = flightLog.getSysConfig();
     const [loopIteration] = frames[0][0];
-    return flightLog.getMinTime() - loopIteration * (looptime ?? 0) * (pid_process_denom ?? 1);
+    return flightLog.getMinTime() - loopIteration * (looptime || 0) * (pid_process_denom || 1);
 }
 
 /**
